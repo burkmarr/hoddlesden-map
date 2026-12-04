@@ -11,6 +11,8 @@ map.createPane("measurementPane");
 map.getPane("measurementPane").style.zIndex = "455";
 map.createPane("pointPane");
 map.getPane("pointPane").style.zIndex = "460";
+map.createPane("gpsPane");
+map.getPane("gpsPane").style.zIndex = "470";
 L.control.zoom({ position: "bottomright" }).addTo(map);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
@@ -27,6 +29,8 @@ const bufferDistanceMiles = document.getElementById("buffer-distance-miles");
 const distancePinToggle = document.getElementById("distance-pin-toggle");
 const distanceInstruction = document.getElementById("distance-instruction");
 const distanceList = document.getElementById("distance-list");
+const gpsToggle = document.getElementById("gps-toggle");
+const gpsStatus = document.getElementById("gps-status");
 const fitButton = document.getElementById("fit-map");
 const status = document.getElementById("map-status");
 const connectionLabel = document.getElementById("connection-label");
@@ -45,6 +49,9 @@ let measuredDistances = new Map();
 let measurementMarker;
 let measurementLines = [];
 let measurementPlacementArmed = false;
+let gpsWatchId = null;
+let gpsMarker;
+let gpsHasCentered = false;
 const useTapToMovePin = window.matchMedia("(pointer: coarse)").matches;
 const distancePinSvg = '<svg viewBox="0 0 36 44" width="36" height="44" aria-hidden="true"><path d="M18 42S33 23.8 33 16A15 15 0 1 0 3 16c0 7.8 15 26 15 26Z" fill="#183c35" stroke="#fff" stroke-width="2"/><circle cx="18" cy="16" r="5" fill="#f0aa3c"/></svg>';
 
@@ -359,9 +366,78 @@ function updateConnectionStatus() {
   connectionLabel.textContent = offline ? "Offline · cached areas available" : "Map ready";
   document.querySelector(".panel-footer").classList.toggle("is-offline", offline);
 }
+function reportGpsError(error) {
+  const messages = {
+    1: "Location permission was denied. Allow location access in your browser and try again.",
+    2: "Your position is unavailable right now. Try again when GPS reception improves.",
+    3: "Getting your position timed out. Try again."
+  };
+  gpsStatus.textContent = messages[error.code] || "Unable to determine your position.";
+  gpsStatus.hidden = false;
+  if (error.code === 1 && gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+  }
+}
+
+function showGpsPosition(position) {
+  const location = L.latLng(position.coords.latitude, position.coords.longitude);
+  if (!gpsMarker) {
+    gpsMarker = L.circleMarker(location, {
+      pane: "gpsPane",
+      radius: 9,
+      color: "#fff",
+      weight: 3,
+      fillColor: "#2878db",
+      fillOpacity: 1
+    }).bindTooltip("My position", {
+      permanent: true,
+      direction: "top",
+      className: "gps-label"
+    }).addTo(map);
+  } else {
+    gpsMarker.setLatLng(location);
+  }
+
+  if (!gpsHasCentered) {
+    map.setView(location, Math.max(map.getZoom(), 14));
+    gpsHasCentered = true;
+  }
+  gpsStatus.textContent = "Your position is shown on the map.";
+  gpsStatus.hidden = false;
+}
+
+function updateGpsVisibility() {
+  if (!gpsToggle.checked) {
+    if (gpsWatchId !== null) {
+      navigator.geolocation.clearWatch(gpsWatchId);
+      gpsWatchId = null;
+    }
+    if (gpsMarker && map.hasLayer(gpsMarker)) map.removeLayer(gpsMarker);
+    gpsMarker = null;
+    gpsHasCentered = false;
+    gpsStatus.textContent = "";
+    gpsStatus.hidden = true;
+    return;
+  }
+
+  gpsStatus.textContent = "Requesting your position…";
+  gpsStatus.hidden = false;
+  if (!navigator.geolocation) {
+    gpsStatus.textContent = "Location is not available in this browser.";
+    return;
+  }
+  gpsWatchId = navigator.geolocation.watchPosition(showGpsPosition, reportGpsError, {
+    enableHighAccuracy: true,
+    maximumAge: 10000,
+    timeout: 15000
+  });
+}
+
 window.addEventListener("online", updateConnectionStatus);
 window.addEventListener("offline", updateConnectionStatus);
 updateConnectionStatus();
+gpsToggle.addEventListener("change", updateGpsVisibility);
 
 loadPlan().catch(error => {
   console.error(error);

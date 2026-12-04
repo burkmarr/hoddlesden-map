@@ -110,6 +110,7 @@ h1 { margin: 0; color: var(--forest); font: 800 17px/1.35 "Aptos", "Segoe UI", A
 .buffer-slider input[type="range"]:focus-visible { outline: 2px solid #86b69b; outline-offset: 3px; border-radius: 4px; }
 
 .measurement-swatch { width: 13px; height: 13px; margin: 0 4px; border: 2px solid #fff; border-radius: 50%; background: #315e49; box-shadow: 0 0 0 1px #315e49; }
+.gps-position-swatch { width: 13px; height: 13px; margin: 0 4px; border: 2px solid #fff; border-radius: 50%; background: #2878db; box-shadow: 0 0 0 1px #1e5ea8; }
 .distance-instruction { margin: 10px 0 0; padding: 9px 10px; border-radius: 8px; background: #edf4ef; color: #315e49; font-size: 11px; line-height: 1.5; }
 .distance-list { margin: 10px 0 0; padding: 0; list-style: none; }
 .distance-list:empty { display: none; }
@@ -124,6 +125,8 @@ h1 { margin: 0; color: var(--forest); font: 800 17px/1.35 "Aptos", "Segoe UI", A
 .leaflet-tooltip.turbine-label { padding: 2px 6px; border: 1px solid #fff; border-radius: 5px; background: #183c35; color: #fff; font-size: 11px; font-weight: 700; box-shadow: 0 2px 8px #183c3540; }
 .leaflet-tooltip-top.turbine-label::before { border-top-color: #183c35; }
 .leaflet-tooltip-right.turbine-label::before { border-right-color: #183c35; }
+.leaflet-tooltip.gps-label { padding: 2px 6px; border: 1px solid #fff; border-radius: 5px; background: #1e5ea8; color: #fff; font-size: 11px; font-weight: 700; box-shadow: 0 2px 8px #183c3540; }
+.leaflet-tooltip-top.gps-label::before { border-top-color: #1e5ea8; }
 
 .secondary-button { padding: 8px 12px; border: 1px solid #dce5de; border-radius: 7px; background: #f7faf7; color: #285143; font-size: 11px; font-weight: 700; }
 .secondary-button:hover { background: #edf4ef; }

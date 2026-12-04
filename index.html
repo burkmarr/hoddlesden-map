@@ -9,7 +9,7 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
-    <link rel="stylesheet" href="./styles.css?v=t3-label-right">
+    <link rel="stylesheet" href="./styles.css?v=gps-position">
   </head>
   <body>
     <main class="app">
@@ -113,6 +113,24 @@
 
           <details class="accordion-section">
             <summary>
+              <span>GPS</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+            </summary>
+            <div class="section-content">
+              <label class="layer-option" for="gps-toggle">
+                <input id="gps-toggle" type="checkbox">
+                <span class="checkbox-mark" aria-hidden="true"></span>
+                <span class="layer-label">
+                  <strong>Show my position</strong>
+                </span>
+                <span class="gps-position-swatch" aria-hidden="true"></span>
+              </label>
+              <p class="distance-instruction" id="gps-status" role="status" aria-live="polite" hidden></p>
+            </div>
+          </details>
+
+          <details class="accordion-section">
+            <summary>
               <span>About this map</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
             </summary>
@@ -130,6 +148,6 @@
       </aside>
     </main>
     <script src="./vendor/leaflet/leaflet.js"></script>
-    <script src="./app.js?v=t3-label-right"></script>
+    <script src="./app.js?v=gps-position"></script>
   </body>
 </html>

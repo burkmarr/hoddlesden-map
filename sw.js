@@ -2,8 +2,8 @@ const CACHE_NAME = "hoddlesden-map-v1";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
-  "./styles.css?v=t3-label-right",
-  "./app.js?v=t3-label-right",
+  "./styles.css?v=gps-position",
+  "./app.js?v=gps-position",
   "./manifest.webmanifest",
   "./icon.svg",
   "./vendor/leaflet/leaflet.css",
