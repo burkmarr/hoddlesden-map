@@ -9,7 +9,7 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
-    <link rel="stylesheet" href="./styles.css?v=gps-position">
+    <link rel="stylesheet" href="./styles.css?v=other-button-stack">
   </head>
   <body>
     <main class="app">
@@ -25,18 +25,11 @@
       <div class="panel-backdrop" id="panel-backdrop" hidden></div>
       <aside class="controls-panel" id="controls-panel" aria-label="Map controls">
         <header class="panel-header">
-          <div class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13L16 3Z"/><path d="m4.5 9.8 11.5 6.6 11.5-6.6M16 16.4V29M10 6.3l12 6.8"/></svg>
-          </div>
-          <div class="brand-copy">
-            <p class="eyebrow">Hoddlesden</p>
-            <h1>Windfarm plan</h1>
-          </div>
           <button class="panel-close" id="panel-close" type="button" aria-label="Close map controls">×</button>
         </header>
 
         <div class="panel-content">
-          <details class="accordion-section" open>
+          <details class="accordion-section" data-accordion-key="map-layers" open>
             <summary>
               <span>Map layers</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
@@ -58,6 +51,25 @@
                 </span>
                 <span class="point-swatch" aria-hidden="true"></span>
               </label>
+              <div class="sssi-control">
+                <label class="layer-option" for="sssi-units-toggle">
+                  <input id="sssi-units-toggle" type="checkbox">
+                  <span class="checkbox-mark" aria-hidden="true"></span>
+                  <span class="layer-label">
+                    <strong>SSSI units</strong>
+                  </span>
+                  <span class="sssi-swatch" aria-hidden="true"></span>
+                </label>
+                <details class="sssi-info" id="sssi-info-details">
+                  <summary title="Show or hide SSSI unit information" aria-label="Toggle SSSI units information">
+                    <span class="sssi-info-icon" aria-hidden="true">i</span>
+                    <span class="sssi-info-show" aria-hidden="true">Show information</span>
+                    <span class="sssi-info-hide" aria-hidden="true">Hide information</span>
+                    <svg class="sssi-info-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+                  </summary>
+                  <div class="sssi-info-content" id="sssi-info-content" role="status" aria-live="polite"></div>
+                </details>
+              </div>
               <div class="buffer-control">
                 <label class="layer-option" for="turbine-buffers-toggle">
                   <input id="turbine-buffers-toggle" type="checkbox">
@@ -81,7 +93,7 @@
             </div>
           </details>
 
-          <details class="accordion-section">
+          <details class="accordion-section" data-accordion-key="distance">
             <summary>
               <span>Distance from turbines</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
@@ -95,23 +107,13 @@
                 </span>
                 <span class="measurement-swatch" aria-hidden="true"></span>
               </label>
+              <p>Desktop: drag the pin to move it. Mobile: tap the pin, then tap the map where you want it.</p>
               <p class="distance-instruction" id="distance-instruction" role="status" aria-live="polite" hidden></p>
               <ul class="distance-list" id="distance-list" aria-label="Distances to each turbine"></ul>
             </div>
           </details>
 
-          <details class="accordion-section">
-            <summary>
-              <span>Map view</span>
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
-            </summary>
-            <div class="section-content">
-              <p>Explore the area on the OpenStreetMap basemap. Pan and zoom to compare the plan with its surroundings.</p>
-              <button class="secondary-button" id="fit-map" type="button">Fit to plan</button>
-            </div>
-          </details>
-
-          <details class="accordion-section">
+          <details class="accordion-section" data-accordion-key="gps">
             <summary>
               <span>GPS</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
@@ -125,18 +127,30 @@
                 </span>
                 <span class="gps-position-swatch" aria-hidden="true"></span>
               </label>
+              <p>When prompted, allow this app to access your device's location (GPS).</p>
               <p class="distance-instruction" id="gps-status" role="status" aria-live="polite" hidden></p>
             </div>
           </details>
 
-          <details class="accordion-section">
+          <details class="accordion-section" data-accordion-key="other">
             <summary>
-              <span>About this map</span>
+              <span>Other</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+            </summary>
+            <div class="section-content other-actions">
+              <button class="secondary-button" id="download-map" type="button">Download map</button>
+              <button class="secondary-button" id="fit-map" type="button">Recentre map</button>
+            </div>
+          </details>
+
+          <details class="accordion-section" data-accordion-key="about">
+            <summary>
+              <span>About this app</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
             </summary>
             <div class="section-content">
-              <p>The plan and previously viewed OpenStreetMap tiles are cached on this device for repeat visits. New map areas need a connection.</p>
-              <p class="attribution-note">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>.</p>
+              <div id="about-content" aria-busy="true"></div>
+              <p class="app-version">Version <span id="app-version"></span></p>
             </div>
           </details>
         </div>
@@ -147,7 +161,21 @@
         </footer>
       </aside>
     </main>
+    <div class="update-banner" id="update-banner" role="status" aria-live="polite" hidden>
+      <span class="update-banner-message" id="update-message">A new version is available.</span>
+      <div class="update-banner-actions">
+        <button class="secondary-button" id="update-now" type="button">Update now</button>
+        <button class="update-later" id="update-later" type="button">Later</button>
+      </div>
+    </div>
+    <dialog class="download-dialog" id="download-dialog" aria-labelledby="download-dialog-title">
+      <h2 id="download-dialog-title">Map download</h2>
+      <p id="download-status" role="status" aria-live="polite"></p>
+      <button class="secondary-button" id="download-dialog-close" type="button">Close</button>
+    </dialog>
+    <script src="./release.js"></script>
     <script src="./vendor/leaflet/leaflet.js"></script>
-    <script src="./app.js?v=gps-position"></script>
+    <script src="./vendor/html2canvas/html2canvas.min.js"></script>
+    <script src="./app.js?v=about-content"></script>
   </body>
 </html>
