@@ -1,0 +1,12 @@
+{
+"type": "FeatureCollection",
+"name": "turbines",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::3857" } },
+"features": [
+{ "type": "Feature", "properties": { "turbine": "T1" }, "geometry": { "type": "Point", "coordinates": [ -268857.820795929699671, 7111482.010676515288651 ] } },
+{ "type": "Feature", "properties": { "turbine": "T2" }, "geometry": { "type": "Point", "coordinates": [ -268789.580988180299755, 7110489.269821170717478 ] } },
+{ "type": "Feature", "properties": { "turbine": "T3" }, "geometry": { "type": "Point", "coordinates": [ -268127.358158194809221, 7110394.920869586989284 ] } },
+{ "type": "Feature", "properties": { "turbine": "T4" }, "geometry": { "type": "Point", "coordinates": [ -267982.274393023340963, 7109827.046991185285151 ] } },
+{ "type": "Feature", "properties": { "turbine": "T5" }, "geometry": { "type": "Point", "coordinates": [ -267997.109133838384878, 7111026.880828309804201 ] } }
+]
+}

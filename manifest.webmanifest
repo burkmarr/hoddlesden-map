@@ -1,0 +1,18 @@
+{
+  "name": "Hoddlesden Windfarm Plan",
+  "short_name": "Hoddlesden",
+  "description": "Explore the Hoddlesden windfarm plan on an OpenStreetMap basemap.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf0e9",
+  "theme_color": "#183c35",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

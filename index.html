@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#183c35">
+    <meta name="description" content="Explore the Hoddlesden windfarm plan on an OpenStreetMap basemap.">
+    <title>Hoddlesden Windfarm Plan</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="./styles.css?v=t3-label-right">
+  </head>
+  <body>
+    <main class="app">
+      <section class="map-region" aria-label="Map">
+        <div id="map" role="application" aria-label="Map showing the Hoddlesden windfarm plan"></div>
+        <button class="panel-toggle" id="panel-toggle" type="button" aria-controls="controls-panel" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+          <span>Map controls</span>
+        </button>
+        <div class="map-status" id="map-status" role="status" aria-live="polite"></div>
+      </section>
+
+      <div class="panel-backdrop" id="panel-backdrop" hidden></div>
+      <aside class="controls-panel" id="controls-panel" aria-label="Map controls">
+        <header class="panel-header">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13L16 3Z"/><path d="m4.5 9.8 11.5 6.6 11.5-6.6M16 16.4V29M10 6.3l12 6.8"/></svg>
+          </div>
+          <div class="brand-copy">
+            <p class="eyebrow">Hoddlesden</p>
+            <h1>Windfarm plan</h1>
+          </div>
+          <button class="panel-close" id="panel-close" type="button" aria-label="Close map controls">×</button>
+        </header>
+
+        <div class="panel-content">
+          <details class="accordion-section" open>
+            <summary>
+              <span>Map layers</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+            </summary>
+            <div class="section-content">
+              <label class="layer-option" for="windfarm-toggle">
+                <input id="windfarm-toggle" type="checkbox" checked>
+                <span class="checkbox-mark" aria-hidden="true"></span>
+                <span class="layer-label">
+                  <strong>Windfarm plan</strong>
+                </span>
+                <span class="layer-swatch" aria-hidden="true"></span>
+              </label>
+              <label class="layer-option" for="turbine-points-toggle">
+                <input id="turbine-points-toggle" type="checkbox">
+                <span class="checkbox-mark" aria-hidden="true"></span>
+                <span class="layer-label">
+                  <strong>Turbine points</strong>
+                </span>
+                <span class="point-swatch" aria-hidden="true"></span>
+              </label>
+              <div class="buffer-control">
+                <label class="layer-option" for="turbine-buffers-toggle">
+                  <input id="turbine-buffers-toggle" type="checkbox">
+                  <span class="checkbox-mark" aria-hidden="true"></span>
+                  <span class="layer-label">
+                    <strong>Turbine buffers</strong>
+                  </span>
+                  <span class="buffer-swatch" aria-hidden="true"></span>
+                </label>
+                <div class="buffer-slider">
+                  <div class="range-heading">
+                    <label for="buffer-distance">Buffer distance</label>
+                    <output id="buffer-distance-value" for="buffer-distance">100 metres</output>
+                  </div>
+                  <input id="buffer-distance" type="range" min="100" max="1600" step="100" value="100" aria-label="Buffer distance">
+                  <div class="range-heading range-heading-bottom">
+                    <output id="buffer-distance-miles" for="buffer-distance">0.07 miles</output>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="accordion-section">
+            <summary>
+              <span>Distance from turbines</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+            </summary>
+            <div class="section-content">
+              <label class="layer-option" for="distance-pin-toggle">
+                <input id="distance-pin-toggle" type="checkbox">
+                <span class="checkbox-mark" aria-hidden="true"></span>
+                <span class="layer-label">
+                  <strong>Show distance pin</strong>
+                </span>
+                <span class="measurement-swatch" aria-hidden="true"></span>
+              </label>
+              <p class="distance-instruction" id="distance-instruction" role="status" aria-live="polite" hidden></p>
+              <ul class="distance-list" id="distance-list" aria-label="Distances to each turbine"></ul>
+            </div>
+          </details>
+
+          <details class="accordion-section">
+            <summary>
+              <span>Map view</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+            </summary>
+            <div class="section-content">
+              <p>Explore the area on the OpenStreetMap basemap. Pan and zoom to compare the plan with its surroundings.</p>
+              <button class="secondary-button" id="fit-map" type="button">Fit to plan</button>
+            </div>
+          </details>
+
+          <details class="accordion-section">
+            <summary>
+              <span>About this map</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+            </summary>
+            <div class="section-content">
+              <p>The plan and previously viewed OpenStreetMap tiles are cached on this device for repeat visits. New map areas need a connection.</p>
+              <p class="attribution-note">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>.</p>
+            </div>
+          </details>
+        </div>
+
+        <footer class="panel-footer">
+          <span class="connection-dot" aria-hidden="true"></span>
+          <span id="connection-label">Map ready</span>
+        </footer>
+      </aside>
+    </main>
+    <script src="./vendor/leaflet/leaflet.js"></script>
+    <script src="./app.js?v=t3-label-right"></script>
+  </body>
+</html>
