@@ -141,7 +141,7 @@ let gpsWatchId = null;
 let gpsMarker;
 let gpsHasCentered = false;
 const useTapToMovePin = window.matchMedia("(pointer: coarse)").matches;
-const distancePinSvg = '<svg viewBox="0 0 36 44" width="36" height="44" aria-hidden="true"><path d="M18 42S33 23.8 33 16A15 15 0 1 0 3 16c0 7.8 15 26 15 26Z" fill="#183c35" stroke="#fff" stroke-width="2"/><circle cx="18" cy="16" r="5" fill="#f0aa3c"/></svg>';
+const distancePinSvg = '<svg viewBox="0 0 36 44" width="36" height="44" aria-hidden="true"><path d="M18 42S33 23.8 33 16A15 15 0 1 0 3 16c0 7.8 15 26 15 26Z" fill="#d000a8" stroke="#fff" stroke-width="2"/><circle cx="18" cy="16" r="5" fill="#000"/></svg>';
 
 function createDistancePinIcon(armed) {
   return L.divIcon({
@@ -244,7 +244,7 @@ function updateDistanceMeasurements() {
     if (!measurementLines[index]) {
       measurementLines[index] = L.polyline([pinLocation, turbine.location], {
         pane: "measurementPane",
-        color: "#315e49",
+        color: "#d000a8",
         weight: 2,
         opacity: 0.82,
         dashArray: "6 6",
@@ -364,9 +364,9 @@ async function loadVectorLayers() {
     pointToLayer: (feature, latLng) => L.circleMarker(latLng, {
       pane: "pointPane",
       radius: 7,
-      color: "#183c35",
+      color: "#000000",
       weight: 2,
-      fillColor: "#f0aa3c",
+      fillColor: "#e5484d",
       fillOpacity: 1
     }),
     onEachFeature: (feature, layer) => {
@@ -390,10 +390,10 @@ async function loadVectorLayers() {
     bufferLayers.set(distance, L.geoJSON(reprojectFeature(feature), {
       pane: "bufferPane",
       style: {
-        color: "#a7611f",
+        color: "#b42323",
         weight: 2,
         opacity: 0.95,
-        fillColor: "#efa94a",
+        fillColor: "#e5484d",
         fillOpacity: 0.2
       }
     }));
@@ -416,10 +416,10 @@ async function loadSssiLayer() {
   }, {
     pane: "sssiPane",
     style: {
-      color: "#28684f",
+      color: "#1d4ed8",
       weight: 2,
       opacity: 0.9,
-      fillColor: "#67a884",
+      fillColor: "#3b82f6",
       fillOpacity: 0.25
     },
     onEachFeature: (feature, layer) => {
