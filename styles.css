@@ -51,7 +51,7 @@ button { cursor: pointer; }
 .panel-content::-webkit-scrollbar-thumb { border: 2px solid #f7faf7; border-radius: 4px; background: #aab8af; }
 .panel-content::-webkit-scrollbar-thumb:hover { background: #82948a; }
 .accordion-section { border-bottom: 1px solid var(--line); }
-.accordion-section summary {
+.accordion-section > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -63,9 +63,9 @@ button { cursor: pointer; }
   list-style: none;
   cursor: pointer;
 }
-.accordion-section summary::-webkit-details-marker { display: none; }
-.accordion-section summary svg { width: 17px; height: 17px; fill: none; stroke: #8d9993; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; transition: transform .18s ease; }
-.accordion-section[open] summary svg { transform: rotate(180deg); }
+.accordion-section > summary::-webkit-details-marker { display: none; }
+.accordion-section > summary > svg { width: 17px; height: 17px; fill: none; stroke: #8d9993; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; transition: transform .18s ease; }
+.accordion-section[open] > summary > svg { transform: rotate(180deg); }
 .section-content { padding: 0 24px 20px; color: #68756f; font-size: 12px; line-height: 1.65; }
 .other-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
 .section-content p { margin: 0 0 12px; }
