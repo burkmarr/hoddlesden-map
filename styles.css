@@ -112,6 +112,7 @@ button { cursor: pointer; }
 .buffer-swatch { width: 22px; height: 22px; border: 1px solid #b42323; border-radius: 50%; background: #e5484d35; box-shadow: inset 0 0 0 4px #e5484d26; }
 .buffer-control, .sssi-control { padding: 0 12px 10px; border: 1px solid #e5e9e3; border-radius: 10px; background: #fbfcfa; }
 .buffer-control > .layer-option, .sssi-control > .layer-option { min-height: 56px; padding: 8px 0; border: 0; border-radius: 0; background: transparent; }
+.section-content > .buffer-control + .buffer-label-option { margin-top: 9px; }
 .buffer-slider { margin: 2px 6px 0 42px; }
 .range-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; color: #78827e; font-size: 12px; }
 .range-heading output { color: #39594c; font-size: 12px; font-weight: 700; }
@@ -147,6 +148,8 @@ button { cursor: pointer; }
 .leaflet-tooltip.turbine-label { padding: 2px 6px; border: 1px solid #fff; border-radius: 5px; background: #000; color: #fff; font-size: 11px; font-weight: 700; box-shadow: 0 2px 8px #183c3540; }
 .leaflet-tooltip-top.turbine-label::before { border-top-color: #000; }
 .leaflet-tooltip-right.turbine-label::before { border-right-color: #000; }
+.leaflet-tooltip.buffer-distance-label { padding: 3px 6px; border: 1px solid #fff; border-radius: 5px; background: #b42323; color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 8px #183c3540; }
+.leaflet-tooltip.buffer-distance-label::before { display: none; }
 .leaflet-tooltip.sssi-label { padding: 3px 7px; border: 1px solid #fff; border-radius: 5px; background: #1d4ed8; color: #fff; font-size: 11px; font-weight: 600; line-height: 1.4; box-shadow: 0 2px 8px #183c3540; }
 .secondary-button { padding: 8px 12px; border: 1px solid #dce5de; border-radius: 7px; background: #f7faf7; color: #285143; font-size: 11px; font-weight: 700; }
 .secondary-button:hover { background: #edf4ef; }

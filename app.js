@@ -29,6 +29,7 @@ const planToggle = document.getElementById("windfarm-toggle");
 const pointToggle = document.getElementById("turbine-points-toggle");
 const sssiToggle = document.getElementById("sssi-units-toggle");
 const bufferToggle = document.getElementById("turbine-buffers-toggle");
+const bufferLabelToggle = document.getElementById("turbine-buffers-label-toggle");
 const bufferDistance = document.getElementById("buffer-distance");
 const bufferDistanceValue = document.getElementById("buffer-distance-value");
 const bufferDistanceMiles = document.getElementById("buffer-distance-miles");
@@ -77,6 +78,7 @@ restoreCheckbox(planToggle, "windfarm");
 restoreCheckbox(pointToggle, "turbinePoints");
 restoreCheckbox(sssiToggle, "sssiUnits");
 restoreCheckbox(bufferToggle, "turbineBuffers");
+restoreCheckbox(bufferLabelToggle, "turbineBuffersLabel");
 restoreCheckbox(distancePinToggle, "distancePin");
 restoreCheckbox(gpsToggle, "gps");
 
@@ -109,6 +111,7 @@ function saveSettings() {
     turbinePoints: pointToggle.checked,
     sssiUnits: sssiToggle.checked,
     turbineBuffers: bufferToggle.checked,
+    turbineBuffersLabel: bufferLabelToggle.checked,
     bufferDistance: Number(bufferDistance.value),
     distancePin: distancePinToggle.checked,
     gps: gpsToggle.checked,
@@ -131,7 +134,10 @@ let pointLayer;
 let sssiLayer;
 const pointTooltipLayers = new Map();
 let bufferLayers = new Map();
+const bufferLabelCandidates = new Map();
+const bufferLabelGeometries = new Map();
 let activeBufferLayer;
+let bufferDistanceMapLabel;
 let turbineLocations = [];
 let measuredDistances = new Map();
 let measurementMarker;
@@ -193,18 +199,119 @@ function updatePointVisibility() {
     pointLayer.addTo(map);
   }
   if (!pointToggle.checked && map.hasLayer(pointLayer)) map.removeLayer(pointLayer);
+  updateBufferDistanceMapLabel();
 }
 
 function updateSssiVisibility() {
   if (!sssiLayer) return;
   if (sssiToggle.checked && !map.hasLayer(sssiLayer)) sssiLayer.addTo(map);
   if (!sssiToggle.checked && map.hasLayer(sssiLayer)) map.removeLayer(sssiLayer);
+  updateBufferDistanceMapLabel();
 }
 
 function updateBufferVisibility() {
   if (activeBufferLayer && map.hasLayer(activeBufferLayer)) map.removeLayer(activeBufferLayer);
   activeBufferLayer = bufferLayers.get(Number(bufferDistance.value));
   if (bufferToggle.checked && activeBufferLayer) activeBufferLayer.addTo(map);
+  updateBufferDistanceMapLabel();
+}
+
+function updateBufferDistanceMapLabel() {
+  if (!bufferToggle.checked || !bufferLabelToggle.checked || !activeBufferLayer) {
+    if (bufferDistanceMapLabel && map.hasLayer(bufferDistanceMapLabel)) map.removeLayer(bufferDistanceMapLabel);
+    return;
+  }
+
+  const metres = Number(bufferDistance.value);
+  const candidates = bufferLabelCandidates.get(metres) || [];
+  const geometry = bufferLabelGeometries.get(metres);
+  if (!candidates.length || !geometry) {
+    if (bufferDistanceMapLabel && map.hasLayer(bufferDistanceMapLabel)) map.removeLayer(bufferDistanceMapLabel);
+    return;
+  }
+
+  if (!bufferDistanceMapLabel) {
+    bufferDistanceMapLabel = L.tooltip({
+      permanent: true,
+      direction: "center",
+      className: "buffer-distance-label"
+    }).setLatLng(candidates[0]);
+  } else {
+    bufferDistanceMapLabel.setLatLng(candidates[0]);
+  }
+
+  const miles = (Math.ceil((metres / 1609.344) * 100) / 100).toFixed(2);
+  bufferDistanceMapLabel.setContent(`${metres} metres · ${miles} miles`);
+  if (!map.hasLayer(bufferDistanceMapLabel)) bufferDistanceMapLabel.addTo(map);
+
+  const mapRect = map.getContainer().getBoundingClientRect();
+  const otherLabels = Array.from(map.getContainer().querySelectorAll(".leaflet-tooltip:not(.buffer-distance-label)"));
+  const polygons = getProjectedBufferPolygons(geometry);
+  let bestCandidate;
+  let lowestScore = Infinity;
+
+  function scoreCandidate(candidate) {
+    if (!map.getBounds().contains(candidate)) return null;
+    bufferDistanceMapLabel.setLatLng(candidate);
+    const element = bufferDistanceMapLabel.getElement();
+    if (!element) return null;
+
+    const rect = element.getBoundingClientRect();
+    const localRect = {
+      left: rect.left - mapRect.left - 2,
+      right: rect.right - mapRect.left + 2,
+      top: rect.top - mapRect.top - 2,
+      bottom: rect.bottom - mapRect.top + 2
+    };
+    if (bufferIntersectsRect(localRect, polygons)) return null;
+
+    const overflow = Math.max(0, mapRect.left - rect.left)
+      + Math.max(0, rect.right - mapRect.right)
+      + Math.max(0, mapRect.top - rect.top)
+      + Math.max(0, rect.bottom - mapRect.bottom);
+    let overlap = 0;
+    for (const otherLabel of otherLabels) {
+      if (!otherLabel.getClientRects().length) continue;
+      const otherRect = otherLabel.getBoundingClientRect();
+      const width = Math.max(0, Math.min(rect.right, otherRect.right) - Math.max(rect.left, otherRect.left));
+      const height = Math.max(0, Math.min(rect.bottom, otherRect.bottom) - Math.max(rect.top, otherRect.top));
+      overlap += width * height;
+    }
+
+    return overflow * 1000000 + overlap;
+  }
+
+  for (const candidate of candidates) {
+    const score = scoreCandidate(candidate);
+    if (score === null) continue;
+    if (score < lowestScore) {
+      lowestScore = score;
+      bestCandidate = candidate;
+    }
+    if (score === 0) break;
+  }
+
+  if (lowestScore > 0) {
+    const directions = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+    search: for (const base of candidates) {
+      const point = map.latLngToContainerPoint(base);
+      for (const radius of [48, 96, 144]) {
+        for (const [x, y] of directions) {
+          const candidate = map.containerPointToLatLng(L.point(point.x + x * radius, point.y + y * radius));
+          const score = scoreCandidate(candidate);
+          if (score === null) continue;
+          if (score < lowestScore) {
+            lowestScore = score;
+            bestCandidate = candidate;
+          }
+          if (score === 0) break search;
+        }
+      }
+    }
+  }
+
+  if (bestCandidate) bufferDistanceMapLabel.setLatLng(bestCandidate);
+  else if (map.hasLayer(bufferDistanceMapLabel)) map.removeLayer(bufferDistanceMapLabel);
 }
 
 function setMeasurementPlacementArmed(armed) {
@@ -229,6 +336,7 @@ function updateTurbineMapLabels() {
       : name;
     layer.setTooltipContent(label);
   });
+  updateBufferDistanceMapLabel();
 }
 
 function updateDistanceMeasurements() {
@@ -317,6 +425,7 @@ map.on("click", event => {
   saveSettings();
   updateDistanceMeasurements();
 });
+map.on("moveend zoomend resize", updateBufferDistanceMapLabel);
 
 function reprojectCoordinates(coordinates) {
   if (typeof coordinates[0] === "number") {
@@ -334,6 +443,125 @@ function reprojectFeature(feature) {
       coordinates: reprojectCoordinates(feature.geometry.coordinates)
     }
   };
+}
+
+function getBufferLabelCandidates(feature) {
+  const polygons = feature.geometry.type === "Polygon"
+    ? [feature.geometry.coordinates]
+    : feature.geometry.type === "MultiPolygon"
+      ? feature.geometry.coordinates
+      : [];
+  const candidates = [];
+
+  for (const polygon of polygons) {
+    const ring = polygon[0];
+    const vertices = ring.slice(0, -1);
+    if (!vertices.length) continue;
+
+    const center = vertices.reduce((sum, coordinate) => [
+      sum[0] + coordinate[0] / vertices.length,
+      sum[1] + coordinate[1] / vertices.length
+    ], [0, 0]);
+    const sampleCount = Math.min(32, vertices.length);
+
+    for (let sample = 0; sample < sampleCount; sample += 1) {
+      const [lng, lat] = vertices[Math.floor(sample * vertices.length / sampleCount)];
+      for (const factor of [0.7, 0.9, 1.1, 1.3, 1.5]) {
+        candidates.push(L.latLng(
+          center[1] + (lat - center[1]) * factor,
+          center[0] + (lng - center[0]) * factor
+        ));
+      }
+    }
+  }
+
+  return candidates;
+}
+
+function getProjectedBufferPolygons(geometry) {
+  const polygons = geometry.type === "Polygon"
+    ? [geometry.coordinates]
+    : geometry.type === "MultiPolygon"
+      ? geometry.coordinates
+      : [];
+
+  return polygons.map(polygon => {
+    const rings = polygon.map(ring => ring.map(([lng, lat]) => map.latLngToContainerPoint([lat, lng])));
+    const outerRing = rings[0];
+    return {
+      rings,
+      bounds: {
+        left: Math.min(...outerRing.map(point => point.x)),
+        right: Math.max(...outerRing.map(point => point.x)),
+        top: Math.min(...outerRing.map(point => point.y)),
+        bottom: Math.max(...outerRing.map(point => point.y))
+      }
+    };
+  });
+}
+
+function pointInRing(point, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+    const current = ring[i];
+    const previous = ring[j];
+    const crosses = (current.y > point.y) !== (previous.y > point.y)
+      && point.x < (previous.x - current.x) * (point.y - current.y) / (previous.y - current.y) + current.x;
+    if (crosses) inside = !inside;
+  }
+  return inside;
+}
+
+function segmentIntersectsRect(start, end, rect) {
+  let min = 0;
+  let max = 1;
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const p = [-dx, dx, -dy, dy];
+  const q = [start.x - rect.left, rect.right - start.x, start.y - rect.top, rect.bottom - start.y];
+
+  for (let i = 0; i < p.length; i += 1) {
+    if (p[i] === 0) {
+      if (q[i] < 0) return false;
+      continue;
+    }
+
+    const ratio = q[i] / p[i];
+    if (p[i] < 0) {
+      if (ratio > max) return false;
+      min = Math.max(min, ratio);
+    } else {
+      if (ratio < min) return false;
+      max = Math.min(max, ratio);
+    }
+  }
+
+  return true;
+}
+
+function bufferIntersectsRect(rect, polygons) {
+  for (const polygon of polygons) {
+    const bounds = polygon.bounds;
+    if (rect.right < bounds.left || rect.left > bounds.right || rect.bottom < bounds.top || rect.top > bounds.bottom) continue;
+
+    for (const ring of polygon.rings) {
+      for (let i = 0; i < ring.length; i += 1) {
+        const point = ring[i];
+        if (point.x >= rect.left && point.x <= rect.right && point.y >= rect.top && point.y <= rect.bottom) return true;
+        if (i > 0 && segmentIntersectsRect(ring[i - 1], point, rect)) return true;
+      }
+    }
+
+    const corners = [
+      { x: rect.left, y: rect.top },
+      { x: rect.right, y: rect.top },
+      { x: rect.right, y: rect.bottom },
+      { x: rect.left, y: rect.bottom }
+    ];
+    if (corners.some(corner => pointInRing(corner, polygon.rings[0])
+      && !polygon.rings.slice(1).some(ring => pointInRing(corner, ring)))) return true;
+  }
+  return false;
 }
 
 async function loadVectorLayers() {
@@ -387,7 +615,10 @@ async function loadVectorLayers() {
   for (let distance = 100; distance <= 1600; distance += 100) {
     const feature = buffersData.features.find(item => Number(item.properties.distance_m) === distance);
     if (!feature) throw new Error(`The ${distance} m turbine buffer is missing.`);
-    bufferLayers.set(distance, L.geoJSON(reprojectFeature(feature), {
+    const reprojectedFeature = reprojectFeature(feature);
+    bufferLabelCandidates.set(distance, getBufferLabelCandidates(reprojectedFeature));
+    bufferLabelGeometries.set(distance, reprojectedFeature.geometry);
+    bufferLayers.set(distance, L.geoJSON(reprojectedFeature, {
       pane: "bufferPane",
       style: {
         color: "#b42323",
@@ -495,6 +726,10 @@ sssiToggle.addEventListener("change", () => {
 });
 bufferToggle.addEventListener("change", () => {
   updateBufferVisibility();
+  saveSettings();
+});
+bufferLabelToggle.addEventListener("change", () => {
+  updateBufferDistanceMapLabel();
   saveSettings();
 });
 distancePinToggle.addEventListener("change", () => {
