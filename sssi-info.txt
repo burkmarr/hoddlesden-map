@@ -8,5 +8,5 @@ and unit 17 as 'unfavourable - no change'. The possible outcomes of a
 condition assessment are: Favourable, Unfavourable – recovering, 
 Unfavourable – no change, Unfavourable – declining, Part destroyed and Destroyed. 
 So the current condition assessments, whilst showing ample room for improvement,
-do *not* indicate that their condition is declining. On the contraray, unit 17 is
+do *not* indicate that their condition is declining. On the contrary, unit 17 is
 holding its own and unit 15 is improving.
